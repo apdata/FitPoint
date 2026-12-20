@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Nur für das Symbol im Infobereich (NotifyIcon); WPF selbst bietet keines. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>FitPoint.ico</ApplicationIcon>
+    <AssemblyName>FitPoint</AssemblyName>
+    <RootNamespace>FitPoint.Desktop</RootNamespace>
+    <FrontendDir>$(MSBuildThisFileDirectory)..\..\frontend\fitpoint-ui\</FrontendDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FitPoint.Api\FitPoint.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Startbild: WPF zeigt es sofort und blendet es aus, sobald das Hauptfenster da ist. -->
+    <SplashScreen Include="Splash.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Baut die React-Oberfläche: im Release immer, im Debug nur, wenn noch kein dist/ existiert.
+    Mit -p:SkipFrontendBuild=true lässt sich der Schritt abschalten.
+  -->
+  <Target Name="BuildFrontend"
+          Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipFrontendBuild)' != 'true' And ('$(Configuration)' == 'Release' Or !Exists('$(FrontendDir)dist\index.html'))">
+    <Exec Command="npm ci" WorkingDirectory="$(FrontendDir)" Condition="!Exists('$(FrontendDir)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDir)" />
+  </Target>
+
+  <Target Name="IncludeFrontend" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildFrontend">
+    <ItemGroup>
+      <_FrontendFile Include="$(FrontendDir)dist\**" />
+      <Content Include="@(_FrontendFile)"
+               Link="wwwroot\%(_FrontendFile.RecursiveDir)%(_FrontendFile.Filename)%(_FrontendFile.Extension)"
+               CopyToOutputDirectory="PreserveNewest"
+               CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

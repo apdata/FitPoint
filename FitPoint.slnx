@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FitPoint.Api/FitPoint.Api.csproj" />
+    <Project Path="src/FitPoint.Application/FitPoint.Application.csproj" />
+    <Project Path="src/FitPoint.Domain/FitPoint.Domain.csproj" />
+    <Project Path="src/FitPoint.Desktop/FitPoint.Desktop.csproj" />
+    <Project Path="src/FitPoint.Infrastructure/FitPoint.Infrastructure.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,53 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode nie ändern: Daran erkennt Windows die installierte Vorversion. -->
+  <Package Name="FitPoint" Manufacturer="APDATA" Version="$(Version)" Language="1031" Codepage="1252"
+           UpgradeCode="0B19D09E-5E34-4E46-B43C-A75059FF2F62" Scope="perUser">
+    <SummaryInformation Description="FitPoint $(Version)" Codepage="1252" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Eine neuere Version von FitPoint ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="FitPoint.ico" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="FitPoint.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- WebView2 meldet seine Version für alle Benutzer unter HKLM, sonst unter HKCU. -->
+    <Property Id="WEBVIEW2_MACHINE" Secure="yes">
+      <RegistrySearch Id="WebView2Machine" Root="HKLM" Bitness="always32" Type="raw" Name="pv"
+                      Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" />
+    </Property>
+    <Property Id="WEBVIEW2_USER" Secure="yes">
+      <RegistrySearch Id="WebView2User" Root="HKCU" Type="raw" Name="pv"
+                      Key="Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" />
+    </Property>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="FitPoint" />
+      </Directory>
+    </StandardDirectory>
+
+    <Component Id="FitPointExe" Directory="INSTALLFOLDER">
+      <File Id="FitPointExe" Source="$(PublishDir)\FitPoint.exe" KeyPath="yes">
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="FitPoint" WorkingDirectory="INSTALLFOLDER" />
+      </File>
+    </Component>
+    <Files Directory="INSTALLFOLDER" Include="$(PublishDir)\**">
+      <Exclude Files="$(PublishDir)\FitPoint.exe" />
+      <Exclude Files="$(PublishDir)\**\*.pdb" />
+    </Files>
+
+    <Binary Id="WebView2Setup" SourceFile="$(WebView2Setup)" />
+    <CustomAction Id="InstallWebView2" BinaryRef="WebView2Setup" ExeCommand="/silent /install"
+                  Return="ignore" />
+    <CustomAction Id="StartFitPoint" FileRef="FitPointExe" ExeCommand="" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <!-- Erst nach Abschluss: Ein Fehler (z. B. kein Internet) bräche sonst die Installation ab, und Windows
+           behielte den halben Eintrag. FitPoint meldet eine fehlende WebView2-Runtime beim Start. -->
+      <Custom Action="InstallWebView2" After="InstallFinalize"
+              Condition="NOT Installed AND NOT WEBVIEW2_MACHINE AND NOT WEBVIEW2_USER" />
+      <!-- Nicht bei stiller Installation (/qn). -->
+      <Custom Action="StartFitPoint" After="InstallWebView2" Condition="NOT Installed AND UILevel &gt; 2" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

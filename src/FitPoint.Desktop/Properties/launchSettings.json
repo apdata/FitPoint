@@ -1,0 +1,17 @@
+{
+  "profiles": {
+    "FitPoint": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Production"
+      }
+    },
+    "FitPoint (Vite-Dev-Server)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "FITPOINT_DEV_SERVER_URL": "http://localhost:5173"
+      }
+    }
+  }
+}
